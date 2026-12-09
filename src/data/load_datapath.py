@@ -1,9 +1,28 @@
+import os
+
 import pandas as pd
 
 
 LABELS_CSV = '/projects/prjs1779/Osteosarcoma/clinical_features/clinical_features_factorized.csv'
 
-def load_os_by_modality_version(modality, version, return_subjects=False):
+# STIR segmentations removed from the T2W_FS group (same list as OS_WORC's
+# src/exp/excluded_T2W_FS_STIR.csv). Rows are matched on their folder name,
+# e.g. OS_000014_02.
+EXCLUDED_T2W_FS_STIR_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                        'excluded_T2W_FS_STIR.csv')
+
+
+def load_excluded_segmentations(csv_path=EXCLUDED_T2W_FS_STIR_CSV):
+    """Set of segmentation folder names to exclude from T2W_FS."""
+    excluded = pd.read_csv(csv_path)['segmentation'].str.strip()
+    return set(excluded)
+
+
+def _path_folders(path):
+    return set(os.path.normpath(str(path)).split(os.sep))
+
+
+def load_os_by_modality_version(modality, version, return_subjects=False, exclude_stir=True):
     """
     Load data with optional subject information
     
@@ -42,18 +61,36 @@ def load_os_by_modality_version(modality, version, return_subjects=False):
     
     # Create label mapping
     label_mapping = dict(zip(labels_df['Patient'], labels_df.iloc[:, -1]))
-    
+
+    # STIR exclusion for T2W_FS: drop the listed segmentations (per image, so a
+    # subject keeps any other T2W_FS image).
+    excluded = set()
+    if exclude_stir and modality == 'T2W_FS':
+        excluded = load_excluded_segmentations()
+        present = set()
+        keep = []
+        for _, row in df.iterrows():
+            folders = _path_folders(row['image_path']) | _path_folders(row[seg_column])
+            hit = folders & excluded
+            present |= hit
+            keep.append(not hit)
+        df = df[keep]
+        missing = sorted(excluded - present)
+        if missing:
+            print(f"Warning: excluded STIR segmentations not found in {modality}_df.csv: {missing}")
+        print(f"STIR exclusion: removed {len(excluded) - len(missing)} of {len(excluded)} listed segmentations")
+
     # Prepare lists
     image_files = []
     segmentation_files = []
     labels = []
     subject_ids = []
-    
+
     for idx, row in df.iterrows():
         subject_id = row['Subject']
         # add a 0 after OS_
         subject_id_t = subject_id.replace('OS_0', 'OS_00')
-        
+
         if subject_id_t in label_mapping:
             image_files.append(row['image_path'])
             segmentation_files.append(row[seg_column])

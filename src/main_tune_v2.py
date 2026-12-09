@@ -250,10 +250,17 @@ def main():
 
     patient_to_indices = map_patients_to_indices(subjects, image_files)
 
-    # Remove patients absent from data
-    for split in predefined_splits:
-        split['train'] = [p for p in split['train'] if p in patient_to_indices]
-        split['test']  = [p for p in split['test']  if p in patient_to_indices]
+    # Remove patients absent from data. For T2W_FS, subjects whose only images
+    # were STIR (excluded in load_os_by_modality_version) are dropped from the
+    # splits here, as in OS_WORC (drop_subjects_without_images).
+    for i, split in enumerate(predefined_splits):
+        for part in ('train', 'test'):
+            kept = [p for p in split[part] if p in patient_to_indices]
+            dropped = sorted(set(split[part]) - set(kept))
+            if dropped:
+                print(f"Split {i} {part}: dropped {len(dropped)} patients with no {args.modality} image "
+                      f"in the data (STIR-only for T2W_FS): {dropped}")
+            split[part] = kept
 
     # ── Experiment paths ──────────────────────────────────────────────────────
     exp_save_path = os.path.join(

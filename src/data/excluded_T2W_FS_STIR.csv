@@ -1,0 +1,13 @@
+segmentation,Level_4,source
+OS_000014_02,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000019_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000061_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000065_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000068_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000071_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000087_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000087_02,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000093_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000093_02,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000102_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
+OS_000110_01,STIR,src/revision/radiomics_heatmap/out/t2w_fs_seg_labels.csv
