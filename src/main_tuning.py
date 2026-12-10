@@ -197,10 +197,16 @@ def main():
         print(f"\nWarning: {len(missing_in_data)} patients in splits not found in data:")
         print(f"Missing: {sorted(missing_in_data)}")
     
-    # take out the missing patients from the splits
-    for split in predefined_splits:
-        split['train'] = [p for p in split['train'] if p in patient_to_indices]
-        split['test'] = [p for p in split['test'] if p in patient_to_indices]   
+    # take out the missing patients from the splits. For T2W_FS, subjects whose
+    # only images were STIR are dropped here, as in OS_WORC (drop_subjects_without_images).
+    for i, split in enumerate(predefined_splits):
+        for part in ('train', 'test'):
+            kept = [p for p in split[part] if p in patient_to_indices]
+            dropped = sorted(set(split[part]) - set(kept))
+            if dropped:
+                print(f"Split {i} {part}: dropped {len(dropped)} patients with no {args.modality} image "
+                      f"in the data (STIR-only for T2W_FS): {dropped}")
+            split[part] = kept
 
     # Setup experiment paths and ckpt paths
     exp_save_path = setup_experiment_paths(config, args)
