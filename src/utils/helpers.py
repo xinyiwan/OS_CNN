@@ -64,7 +64,13 @@ def load_checkpoint(model, device, optimizer=None, checkpoint_dir='.', prefix='b
     if os.path.isfile(checkpoint_path):
         print(f"Loading saved model from {checkpoint_path}")
         checkpoint = torch.load(checkpoint_path, map_location=device) # for test
-        model.load_state_dict(checkpoint['ema_model_state_dict'])
+        # EMA weights when the run used EMA (trainer.py if_ema=True); otherwise the
+        # base weights, which is what a non-EMA run (e.g. main_tuning.py) saves.
+        if 'ema_model_state_dict' in checkpoint:
+            model.load_state_dict(checkpoint['ema_model_state_dict'])
+        else:
+            print("No EMA weights in checkpoint; loading model_state_dict.")
+            model.load_state_dict(checkpoint['model_state_dict'])
         if optimizer:
             optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
         print(f"Model loaded successfully from epoch {checkpoint['epoch']+1}")
